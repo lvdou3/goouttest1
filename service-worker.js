@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qingjia-cache-v27';
+const CACHE_NAME = 'qingjia-cache-v28';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -79,3 +79,4 @@ self.addEventListener('fetch', event => {
     })
   );
 });
+
