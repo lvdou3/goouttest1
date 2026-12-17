@@ -3249,6 +3249,17 @@ body.is-wxwork .form-topbar__link {
 .od-row__k { flex: 0 0 auto; font-size: 15px; color: #111; }
 .od-row__v { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; color: #111; }
 .od-row__v--muted { color: #666; }
+.od-row--top { align-items: flex-start; padding: 14px 0; }
+.od-row__v--addr {
+    display: block;
+    flex: 1 1 auto;
+    max-width: 68%;
+    text-align: right;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #111;
+}
 .od-row__no { font-weight: 700; }
 .od-copy {
     font-style: normal;

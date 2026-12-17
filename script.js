@@ -1339,7 +1339,12 @@
         ],
         packing: 0.5,
         delivery: 0,
-        coupon: 0
+        coupon: 0,
+        note: '依据餐量提供餐具',
+        etaText: '尽快送达',
+        orderTime: '2026-12-16 16:51:00.132',
+        payWay: '支付宝',
+        rider: '庞铭'
     };
 
     /* ---------- 自定义外卖：存 / 取 / 合成 ---------- */
@@ -1417,6 +1422,21 @@
             o.delivery = Math.max(0, fcNum(c.delivery, o.delivery));
         }
         o.coupon = Math.max(0, fcNum(c.coupon, 0));
+        if (c.note) {
+            o.note = String(c.note);
+        }
+        if (c.etaText) {
+            o.etaText = String(c.etaText);
+        }
+        if (c.orderTime) {
+            o.orderTime = String(c.orderTime);
+        }
+        if (c.payWay) {
+            o.payWay = String(c.payWay);
+        }
+        if (c.rider) {
+            o.rider = String(c.rider);
+        }
         if (c.fav && typeof c.fav === 'object') {
             o.fav = {
                 logo: String(c.fav.logo || o.fav.logo),
@@ -1799,9 +1819,17 @@
                 '</div>' +
                 '<div class="od-gap"></div>' +
                 '<div class="od-rows">' +
+                    '<div class="od-row od-row--top"><span class="od-row__k">收货信息</span>' +
+                        '<span class="od-row__v od-row__v--addr">' + escapeHtml(foodAddr.addr) + ' ' + escapeHtml(foodAddr.name) + ' ' + escapeHtml(foodAddr.phone) + '</span></div>' +
+                    '<div class="od-row"><span class="od-row__k">备注</span><span class="od-row__v">' + escapeHtml(o.note) + '</span></div>' +
                     '<div class="od-row"><span class="od-row__k">发票</span><span class="od-row__v od-row__v--muted">未添加开票信息' + chev + '</span></div>' +
+                    '<div class="od-row"><span class="od-row__k">配送骑士</span><span class="od-row__v">' + escapeHtml(o.rider) + chev + '</span></div>' +
                     '<div class="od-row"><span class="od-row__k">订单号</span><span class="od-row__v"><b class="od-row__no">' + escapeHtml(o.orderNo) + '</b><i class="od-copy">复制</i></span></div>' +
-                    '<div class="od-row od-row--toggle" data-od-toggle="info"><span class="od-row__k">订单信息</span><span class="od-row__v">' + down + '</span></div>' +
+                    '<div class="od-row"><span class="od-row__k">送达时间</span><span class="od-row__v">' + escapeHtml(o.etaText) + '</span></div>' +
+                    '<div class="od-row"><span class="od-row__k">下单时间</span><span class="od-row__v">' + escapeHtml(o.orderTime) + '</span></div>' +
+                    '<div class="od-row"><span class="od-row__k">支付方式</span><span class="od-row__v">' + escapeHtml(o.payWay) + '</span></div>' +
+                    '<div class="od-row"><span class="od-row__k">我的评价</span><span class="od-row__v">查看评价' + chev + '</span></div>' +
+                    '<div class="od-row od-row--toggle" data-od-toggle="info"><span class="od-row__k">订单信息</span><span class="od-row__v od-caret">' + down + '</span></div>' +
                     '<div class="od-more od-more--rows" data-od-body="info">' + itemRows + '</div>' +
                 '</div>' +
                 '<div class="od-gap"></div>' +
@@ -2618,6 +2646,19 @@
                         '<div class="fc-row"><span class="fc-label">收货地址</span>' +
                             '<input type="text" class="fc-input" id="fc-addr-text" value="' + escapeHtml(foodAddr.addr) + '" placeholder="广东警官学院嘉禾校区后门" maxlength="60"></div>' +
                     '</div>' +
+                    '<div class="fc-sec fc-sec--rows">' +
+                        '<div class="fc-sec__t">订单详情 · 信息栏</div>' +
+                        '<div class="fc-row"><span class="fc-label">备注</span>' +
+                            '<input type="text" class="fc-input" id="fc-note" value="' + escapeHtml(o.note) + '" placeholder="依据餐量提供餐具" maxlength="40"></div>' +
+                        '<div class="fc-row"><span class="fc-label">配送骑士</span>' +
+                            '<input type="text" class="fc-input" id="fc-rider" value="' + escapeHtml(o.rider) + '" placeholder="庞铭" maxlength="20"></div>' +
+                        '<div class="fc-row"><span class="fc-label">送达时间</span>' +
+                            '<input type="text" class="fc-input" id="fc-eta-text" value="' + escapeHtml(o.etaText) + '" placeholder="尽快送达" maxlength="30"></div>' +
+                        '<div class="fc-row"><span class="fc-label">下单时间</span>' +
+                            '<input type="text" class="fc-input" id="fc-order-time" value="' + escapeHtml(o.orderTime) + '" placeholder="2026-12-16 16:51:00.132" maxlength="40"></div>' +
+                        '<div class="fc-row"><span class="fc-label">支付方式</span>' +
+                            '<input type="text" class="fc-input" id="fc-pay-way" value="' + escapeHtml(o.payWay) + '" placeholder="支付宝" maxlength="20"></div>' +
+                    '</div>' +
                     '<div class="fc-sec">' +
                         '<div class="fc-sec__t">订单店铺</div>' +
                         '<div class="fc-row">' +
@@ -2810,7 +2851,12 @@
                 name: val('fc-fav-name').trim(),
                 sub: (FOOD_ORDER.fav && FOOD_ORDER.fav.sub) || '(广州嘉禾望岗店)',
                 note: val('fc-fav-note').trim()
-            }
+            },
+            note: val('fc-note').trim(),
+            rider: val('fc-rider').trim(),
+            etaText: val('fc-eta-text').trim(),
+            orderTime: val('fc-order-time').trim(),
+            payWay: val('fc-pay-way').trim()
         };
         foodCustom = data;
         if (!saveFoodCustom(data)) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qingjia-cache-v25';
+const CACHE_NAME = 'qingjia-cache-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
