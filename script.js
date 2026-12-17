@@ -1310,6 +1310,22 @@
         return foodState.eta || fmtClock(new Date());
     }
 
+    /* 默认「下单时间」= 本次打开网站的时间往前 30 分钟（同一次打开内固定，刷新才重算） */
+    var FOOD_OPEN_AT = Date.now();
+    function fcPad(n, len) {
+        var s = String(n);
+        while (s.length < (len || 2)) {
+            s = '0' + s;
+        }
+        return s;
+    }
+    function fcOpenOrderTime() {
+        var at = FOOD_OPEN_AT || (FOOD_OPEN_AT = Date.now());
+        var d = new Date(at - 30 * 60 * 1000);
+        return d.getFullYear() + '-' + fcPad(d.getMonth() + 1) + '-' + fcPad(d.getDate()) + ' ' +
+            fcPad(d.getHours()) + ':' + fcPad(d.getMinutes()) + ':' + fcPad(d.getSeconds()) + '.' + fcPad(d.getMilliseconds(), 3);
+    }
+
     /* ---------- 数据：一个「待收货」订单（默认益恒通医疗器械·东平店，可在「我的」里自定义） ---------- */
     var FOOD_ORDER_DEFAULT = {
         id: 'yh20261025',
@@ -1342,7 +1358,7 @@
         coupon: 0,
         note: '依据餐量提供餐具',
         etaText: '尽快送达',
-        orderTime: '2026-12-16 16:51:00.132',
+        orderTime: fcOpenOrderTime(),
         payWay: '支付宝',
         rider: '庞铭'
     };
@@ -2655,7 +2671,8 @@
                         '<div class="fc-row"><span class="fc-label">送达时间</span>' +
                             '<input type="text" class="fc-input" id="fc-eta-text" value="' + escapeHtml(o.etaText) + '" placeholder="尽快送达" maxlength="30"></div>' +
                         '<div class="fc-row"><span class="fc-label">下单时间</span>' +
-                            '<input type="text" class="fc-input" id="fc-order-time" value="' + escapeHtml(o.orderTime) + '" placeholder="2026-12-16 16:51:00.132" maxlength="40"></div>' +
+                            '<input type="text" class="fc-input" id="fc-order-time" value="' + escapeHtml(o.orderTime) + '" placeholder="' + escapeHtml(fcOpenOrderTime()) + '" maxlength="40"></div>' +
+                        '<div class="fc-note" style="margin:2px 0 4px">下单时间默认＝打开网站时间往前 30 分钟；清空即恢复自动计算，填了就按你写的显示。</div>' +
                         '<div class="fc-row"><span class="fc-label">支付方式</span>' +
                             '<input type="text" class="fc-input" id="fc-pay-way" value="' + escapeHtml(o.payWay) + '" placeholder="支付宝" maxlength="20"></div>' +
                     '</div>' +
@@ -2840,6 +2857,11 @@
         foodAddr.addr = aa || FOOD_ADDR_DEFAULT.addr;
         saveFoodAddr();
 
+        var otRaw = val('fc-order-time').trim();
+        // 留空 / 等于自动算出来的值 → 不落库，保持「每次打开自动取前 30 分钟」
+        if (otRaw === fcOpenOrderTime()) {
+            otRaw = '';
+        }
         var data = {
             store: val('fc-store').trim(),            logo: val('fc-logo'),
             packing: val('fc-packing'),
@@ -2855,7 +2877,7 @@
             note: val('fc-note').trim(),
             rider: val('fc-rider').trim(),
             etaText: val('fc-eta-text').trim(),
-            orderTime: val('fc-order-time').trim(),
+            orderTime: otRaw,
             payWay: val('fc-pay-way').trim()
         };
         foodCustom = data;
